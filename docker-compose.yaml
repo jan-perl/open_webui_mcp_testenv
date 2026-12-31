@@ -15,35 +15,115 @@ services:
   ollama:
     image: ollama/ollama:latest
     container_name: ollama
+    env_file:
+      - ./.env
     ports:
       - "11434:11434"
+    environment:
+      - "OLLAMA_CONTEXT_LENGTH=32371"
     volumes:
       - ollama-data:/root/.ollama
     restart: unless-stopped
     networks:
       - open-webui-net
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]  
+      
 
   mcp-breaking-news-server:
     container_name: mcp-breaking-news-server
     build:
       context: mcp_breaking_news_server
       dockerfile: Dockerfile
-    command: [ "mcpo", "--port", "8000", "--", "python", "breaking_news_server.py" ]
+    command: [ "mcpo", "--port", "8000", "--host", "0.0.0.0","--server-type", "streamable-http","--", "python", "breaking_news_server.py" ]
     ports:
-      - "8000:8000"
-    restart: unless-stopped
+      - "8070:8000"
+    #restart: unless-stopped
     networks:
       - open-webui-net
+      
+  mcp-inspector:
+    container_name: mcp-inspector
+    image: ghcr.io/modelcontextprotocol/inspector:latest      
+    ports:
+      - "127.0.0.1:6274:6274"
+      - "127.0.0.1:6277:6277"
+    environment:
+      - "HOST=0.0.0.0"
+      - "MCP_AUTO_OPEN_ENABLED=false"
+    networks:
+      - open-webui-net
+  
 
   mcp-time-server:
     container_name: mcp-time-server
     image: python:3.12-slim
-    command: sh -c "pip install uv && uvx mcpo --port 8000 -- uvx mcp-server-time --local-timezone=America/New_York"
+#    command: sh -c "pip install uv && uvx mcpo --host 0.0.0.0 --port 8000 --server-type streamable-http http://0.0.0.0:8000/mcp -- mcp-server-time --local-timezone=Europe/Amsterdam"
+#    command: sh -c "pip install npx uv && uvx mcpo --config /mcpo_config"
+    command: sh -c "pip install npx uv && uvx mcpo --log-level DEBUG --host 0.0.0.0 --port 8000 --config /mcpo_config"
     ports:
-      - "8001:8000"
+      - "8071:8000"
+    #restart: unless-stopped
+    configs:
+        - mcpo_config
+    networks:
+      - open-webui-net
+     
+  paper-search:
+    container_name: paper-search
+    image:  mcp/paper-search:latest
+    networks:
+      - open-webui-net
+    environment:
+      - "HOST=0.0.0.0"
+      - "PAPER_SEARCH_MCP_HOST=0.0.0.0"
+      - "MCP_AUTO_OPEN_ENABLED=false"
+    command: sh -c "paper-search-mcp --transport streamable-http --host 0.0.0.0 --port 8000 --path /mcp"
+    #restart: unless-stopped
+    ports:
+      - "8072:8000"
+    
+
+     
+  openserp:
+    container_name: serp
+    init: true
+    # Chrome crashes with "Out of memory" on page loads when /dev/shm is the default 64MB. Prefer an enlarged shm over `ipc:host` to keep the container isolated from the host IPC namespace.
+    shm_size: 2gb
+    image: karust/openserp:latest
+    # To build from source instead of pulling the prebuilt image,
+    # uncomment and run `docker compose up --build`:
+    #build:
+    #  context: .
+    ports: 
+      - 7000:7000
+    command: serve -l
+    #volumes:
+    #  - ./config.yaml:/usr/src/app/config.yaml:ro
+
+    # proxies:
+    #   entries:
+    #     - url: http://user:pass@res-proxy-1.example:8080
+    #       tags: [google]
+    #     - url: http://user:pass@res-proxy-2.example:8080
+    #       tags: [google]
+    # google:
+    #   proxy: google
+    
+    environment:
+      OPENSERP_SERVER_HOST: "0.0.0.0"
+      OPENSERP_SERVER_PORT: 7000
+      OPENSERP_BAIDU_RATE_REQUESTS: 6   # Number of requests per Minute
+      OPENSERP_BAIDU_RATE_BURST: 2      # Number of non-ratelimited requests per Minute   
     restart: unless-stopped
     networks:
       - open-webui-net
+      
 
 volumes:
   open-webui-data:
@@ -52,3 +132,7 @@ volumes:
 networks:
   open-webui-net:
     driver: bridge
+    
+configs:
+  mcpo_config:
+    file: ./mcpo_time.json
