@@ -21,24 +21,30 @@
       "type": "streamable-http",
       "url": "http://0.0.0.0:8002/mcp"
     },
-    "mcp_psl1": {
+    "relay_colorid": {
       "type": "streamable-http",
-      "url": "http://paper-search:8000/mcp"
+      "url": "https://colorid.org/mcp"
+    },	
+    "mcp_time": {
+      "type": "streamable-http",
+      "url": "http://mcp-time-server:8000/time"
     },
     "mcp_psl2": {
       "type": "streamable-http",
       "url": "http://paper-search:8072/mcp"
     },
-    "paper-search": {
-      "command": "docker",
-      "args": [
-        "run",
-        "-i",
-        "--rm",
-        "mcp/paper-search"
-      ]
+	"paper-search-mcp": {
+      "command": "uvx",
+      "args": ["paper-search-mcp"],
+      "env": {
+        "PAPER_SEARCH_MCP_UNPAYWALL_EMAIL": "your@email.com",
+        "PAPER_SEARCH_MCP_CORE_API_KEY": "",
+        "PAPER_SEARCH_MCP_SEMANTIC_SCHOLAR_API_KEY": "",
+        "PAPER_SEARCH_MCP_ZENODO_ACCESS_TOKEN": "",
+        "PAPER_SEARCH_MCP_GOOGLE_SCHOLAR_PROXY_URL": "",
+        "PAPER_SEARCH_MCP_IEEE_API_KEY": ""
+      }
     }
-
 	
   }
 }

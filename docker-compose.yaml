@@ -24,6 +24,9 @@ services:
     volumes:
       - ollama-data:/root/.ollama
     restart: unless-stopped
+#modelf_config to be used to create models    
+    configs:
+      - modelf_config
     networks:
       - open-webui-net
     deploy:
@@ -33,32 +36,6 @@ services:
             - driver: nvidia
               count: 1
               capabilities: [gpu]  
-      
-
-  mcp-breaking-news-server:
-    container_name: mcp-breaking-news-server
-    build:
-      context: mcp_breaking_news_server
-      dockerfile: Dockerfile
-    command: [ "mcpo", "--port", "8000", "--host", "0.0.0.0","--server-type", "streamable-http","--", "python", "breaking_news_server.py" ]
-    ports:
-      - "8070:8000"
-    #restart: unless-stopped
-    networks:
-      - open-webui-net
-      
-  mcp-inspector:
-    container_name: mcp-inspector
-    image: ghcr.io/modelcontextprotocol/inspector:latest      
-    ports:
-      - "127.0.0.1:6274:6274"
-      - "127.0.0.1:6277:6277"
-    environment:
-      - "HOST=0.0.0.0"
-      - "MCP_AUTO_OPEN_ENABLED=false"
-    networks:
-      - open-webui-net
-  
 
   mcp-time-server:
     container_name: mcp-time-server
@@ -66,6 +43,7 @@ services:
 #    command: sh -c "pip install uv && uvx mcpo --host 0.0.0.0 --port 8000 --server-type streamable-http http://0.0.0.0:8000/mcp -- mcp-server-time --local-timezone=Europe/Amsterdam"
 #    command: sh -c "pip install npx uv && uvx mcpo --config /mcpo_config"
     command: sh -c "pip install npx uv && uvx mcpo --log-level DEBUG --host 0.0.0.0 --port 8000 --config /mcpo_config"
+#    command: sh -c "pip install npx uv && uvx mcpo --log-level DEBUG --host 0.0.0.0 --port 8000 --server-type streamable-http http://0.0.0.0:8000/mcp --config /mcpo_config"
     ports:
       - "8071:8000"
     #restart: unless-stopped
@@ -83,7 +61,12 @@ services:
       - "HOST=0.0.0.0"
       - "PAPER_SEARCH_MCP_HOST=0.0.0.0"
       - "MCP_AUTO_OPEN_ENABLED=false"
-    command: sh -c "paper-search-mcp --transport streamable-http --host 0.0.0.0 --port 8000 --path /mcp"
+    #command: sh -c "paper-search-mcp --transport streamable-http --host 0.0.0.0 --port 8000 --path /mcp"
+    command: sh -c "paper-search-mcp"
+    #command:
+    #  - python
+    #  - -c
+    #  - "from paper_search_mcp.server import mcp, main; mcp.settings.transport_security.allowed_hosts.append('paper-search:8000'); main(['--transport','streamable-http','--host','0.0.0.0','--port','8000','--path','/mcp'])"
     #restart: unless-stopped
     ports:
       - "8072:8000"
@@ -91,7 +74,7 @@ services:
 
      
   openserp:
-    container_name: serp
+    container_name: openserp
     init: true
     # Chrome crashes with "Out of memory" on page loads when /dev/shm is the default 64MB. Prefer an enlarged shm over `ipc:host` to keep the container isolated from the host IPC namespace.
     shm_size: 2gb
@@ -123,6 +106,33 @@ services:
     restart: unless-stopped
     networks:
       - open-webui-net
+
+x-disabled-examples:
+  mcp-breaking-news-server:
+    container_name: mcp-breaking-news-server
+    build:
+      context: mcp_breaking_news_server
+      dockerfile: Dockerfile
+    command: [ "mcpo", "--port", "8000", "--host", "0.0.0.0", "--", "python", "breaking_news_server.py" ]
+#    command: [ "mcpo", "--port", "8000", "--host", "0.0.0.0","--server-type", "streamable-http", "http://0.0.0.0:8000/mcp","--", "python", "breaking_news_server.py" ]
+    
+    ports:
+      - "8070:8000"
+    #restart: unless-stopped
+    networks:
+      - open-webui-net
+      
+  mcp-inspector:
+    container_name: mcp-inspector
+    image: ghcr.io/modelcontextprotocol/inspector:latest      
+    ports:
+      - "127.0.0.1:6274:6274"
+      - "127.0.0.1:6277:6277"
+    environment:
+      - "HOST=0.0.0.0"
+      - "MCP_AUTO_OPEN_ENABLED=false"
+    networks:
+      - open-webui-net
       
 
 volumes:
@@ -136,3 +146,5 @@ networks:
 configs:
   mcpo_config:
     file: ./mcpo_time.json
+  modelf_config:
+    file: ./Modelfile_xk.txt
