@@ -1,0 +1,44 @@
+{
+  "mcpServers": {
+    "memory": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-memory"]
+    },
+    "time": {
+      "command": "uvx",
+      "args": ["mcp-server-time", "--local-timezone=Europe/Amsterdam"],
+      "disabledTools": ["convert_time"] 
+    },
+    "mcp_sse": {
+      "type": "sse", 
+      "url": "http://0.0.0.0:8001/sse",
+      "headers": {
+        "Authorization": "Bearer token",
+        "X-Custom-Header": "value"
+      }
+    },
+    "mcp_streamable_http": {
+      "type": "streamable-http",
+      "url": "http://0.0.0.0:8002/mcp"
+    },
+    "mcp_psl1": {
+      "type": "streamable-http",
+      "url": "http://paper-search:8000/mcp"
+    },
+    "mcp_psl2": {
+      "type": "streamable-http",
+      "url": "http://paper-search:8072/mcp"
+    },
+    "paper-search": {
+      "command": "docker",
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "mcp/paper-search"
+      ]
+    }
+
+	
+  }
+}
