@@ -56,6 +56,34 @@ services:
       - memory-data:/data
     networks:
       - open-webui-net      
+
+  mcp-breaking-news-server:
+    container_name: mcp-breaking-news-server
+    build:
+      context: mcp_breaking_news_server
+      dockerfile: Dockerfile
+    command: [ "mcpo", "--port", "8000", "--host", "0.0.0.0", "--", "python", "breaking_news_server.py" ]
+#    command: [ "mcpo", "--port", "8000", "--host", "0.0.0.0","--server-type", "streamable-http", "http://0.0.0.0:8000/mcp","--", "python", "breaking_news_server.py" ]
+    
+    ports:
+      - "8070:8000"
+    #restart: unless-stopped
+    networks:
+      - open-webui-net
+      
+  mcp-inspector:
+    container_name: mcp-inspector
+    image: ghcr.io/modelcontextprotocol/inspector:latest      
+    ports:
+      - "127.0.0.1:6274:6274"
+      - "127.0.0.1:6277:6277"
+    environment:
+      - "HOST=0.0.0.0"
+      - "MCP_AUTO_OPEN_ENABLED=false"
+    networks:
+      - open-webui-net
+      
+
      
   openserp:
     container_name: openserp
@@ -105,32 +133,6 @@ x-disabled-examples:
     networks:
       - open-webui-net
 
-  mcp-breaking-news-server:
-    container_name: mcp-breaking-news-server
-    build:
-      context: mcp_breaking_news_server
-      dockerfile: Dockerfile
-    command: [ "mcpo", "--port", "8000", "--host", "0.0.0.0", "--", "python", "breaking_news_server.py" ]
-#    command: [ "mcpo", "--port", "8000", "--host", "0.0.0.0","--server-type", "streamable-http", "http://0.0.0.0:8000/mcp","--", "python", "breaking_news_server.py" ]
-    
-    ports:
-      - "8070:8000"
-    #restart: unless-stopped
-    networks:
-      - open-webui-net
-      
-  mcp-inspector:
-    container_name: mcp-inspector
-    image: ghcr.io/modelcontextprotocol/inspector:latest      
-    ports:
-      - "127.0.0.1:6274:6274"
-      - "127.0.0.1:6277:6277"
-    environment:
-      - "HOST=0.0.0.0"
-      - "MCP_AUTO_OPEN_ENABLED=false"
-    networks:
-      - open-webui-net
-      
   mcp-time-server-old:
     container_name: mcp-time-server
     image: ghcr.io/open-webui/mcpo:main
