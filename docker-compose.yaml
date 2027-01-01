@@ -37,19 +37,25 @@ services:
               count: 1
               capabilities: [gpu]  
 
-    
+   
+      
   mcp-local-server:
     container_name: mcp-local-server
-    image: ghcr.io/open-webui/mcpo:main
-    command: ["--host", "0.0.0.0", "--port", "8000", "--config", "/mcpo_config"]
+    image: ghcr.io/sparfenyuk/mcp-proxy:v0.15.0-debian-node
+    command:
+      - "--host=0.0.0.0"
+      - "--port=8000"
+      - "--allowed-host=mcp-local-server:8000"
+      - "--allowed-host=localhost:8071"
+      - "--named-server-config=/mcpo_config"
     ports:
-      - "8071:8000"
+      - "127.0.0.1:8071:8000"
     configs:
       - mcpo_config
     volumes:
       - memory-data:/data
     networks:
-      - open-webui-net
+      - open-webui-net      
      
   openserp:
     container_name: openserp
@@ -86,6 +92,19 @@ services:
       - open-webui-net
 
 x-disabled-examples:
+  mcp-local-server:
+    container_name: mcp-local-server
+    image: ghcr.io/open-webui/mcpo:main
+    command: ["--host", "0.0.0.0", "--port", "8000", "--config", "/mcpo_config"]
+    ports:
+      - "127.0.0.1:8071:8000"
+    configs:
+      - mcpo_config
+    volumes:
+      - memory-data:/data
+    networks:
+      - open-webui-net
+
   mcp-breaking-news-server:
     container_name: mcp-breaking-news-server
     build:
