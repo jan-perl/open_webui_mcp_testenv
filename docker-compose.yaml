@@ -37,22 +37,19 @@ services:
               count: 1
               capabilities: [gpu]  
 
-  mcp-time-server:
-    container_name: mcp-time-server
-    image: python:3.12-slim
-#    command: sh -c "pip install uv && uvx mcpo --host 0.0.0.0 --port 8000 --server-type streamable-http http://0.0.0.0:8000/mcp -- mcp-server-time --local-timezone=Europe/Amsterdam"
-#    command: sh -c "pip install npx uv && uvx mcpo --config /mcpo_config"
-    command: sh -c "pip install npx uv && uvx mcpo --log-level DEBUG --host 0.0.0.0 --port 8000 --config /mcpo_config"
-#    command: sh -c "pip install npx uv && uvx mcpo --log-level DEBUG --host 0.0.0.0 --port 8000 --server-type streamable-http http://0.0.0.0:8000/mcp --config /mcpo_config"
+    
+  mcp-local-server:
+    container_name: mcp-local-server
+    image: ghcr.io/open-webui/mcpo:main
+    command: ["--host", "0.0.0.0", "--port", "8000", "--config", "/mcpo_config"]
     ports:
       - "8071:8000"
-    #restart: unless-stopped
     configs:
-        - mcpo_config
+      - mcpo_config
+    volumes:
+      - memory-data:/data
     networks:
       - open-webui-net
-    
-
      
   openserp:
     container_name: openserp
@@ -115,6 +112,21 @@ x-disabled-examples:
     networks:
       - open-webui-net
       
+  mcp-time-server-old:
+    container_name: mcp-time-server
+    image: ghcr.io/open-webui/mcpo:main
+#    command: sh -c "pip install uv && uvx mcpo --host 0.0.0.0 --port 8000 --server-type streamable-http http://0.0.0.0:8000/mcp -- mcp-server-time --local-timezone=Europe/Amsterdam"
+#    command: sh -c "pip install npx uv && uvx mcpo --config /mcpo_config"
+#    command: sh -c "pip install npx uv && uvx mcpo --log-level DEBUG --host 0.0.0.0 --port 8000 --config /mcpo_config"
+#    command: sh -c "pip install npx uv && uvx mcpo --log-level DEBUG --host 0.0.0.0 --port 8000 --server-type streamable-http http://0.0.0.0:8000/mcp --config /mcpo_config"
+    command: sh -c "apt-get update && apt-get install -y nodejs npm && pip install uv && uvx mcpo --host 0.0.0.0 --port 8000 --config /mcpo_config"
+    ports:
+      - "8071:8000"
+    #restart: unless-stopped
+    configs:
+        - mcpo_config
+    networks:
+      - open-webui-net
      
   paper-search:
     container_name: paper-search
@@ -136,6 +148,7 @@ x-disabled-examples:
 volumes:
   open-webui-data:
   ollama-data:
+  memory-data:
 
 networks:
   open-webui-net:
