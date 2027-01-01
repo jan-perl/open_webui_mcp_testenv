@@ -9,18 +9,6 @@
       "args": ["mcp-server-time", "--local-timezone=Europe/Amsterdam"],
       "disabledTools": ["convert_time"] 
     },
-    "mcp_sse": {
-      "type": "sse", 
-      "url": "http://0.0.0.0:8001/sse",
-      "headers": {
-        "Authorization": "Bearer token",
-        "X-Custom-Header": "value"
-      }
-    },
-    "mcp_streamable_http": {
-      "type": "streamable-http",
-      "url": "http://0.0.0.0:8002/mcp"
-    },
     "relay_colorid": {
       "type": "streamable-http",
       "url": "https://colorid.org/mcp"
@@ -28,10 +16,6 @@
     "mcp_time": {
       "type": "streamable-http",
       "url": "http://mcp-time-server:8000/time"
-    },
-    "mcp_psl2": {
-      "type": "streamable-http",
-      "url": "http://paper-search:8072/mcp"
     },
 	"paper-search-mcp": {
       "command": "uvx",
@@ -44,7 +28,6 @@
         "PAPER_SEARCH_MCP_GOOGLE_SCHOLAR_PROXY_URL": "",
         "PAPER_SEARCH_MCP_IEEE_API_KEY": ""
       }
-    }
-	
+    }	
   }
 }

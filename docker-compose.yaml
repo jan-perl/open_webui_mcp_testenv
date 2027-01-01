@@ -51,25 +51,6 @@ services:
         - mcpo_config
     networks:
       - open-webui-net
-     
-  paper-search:
-    container_name: paper-search
-    image:  mcp/paper-search:latest
-    networks:
-      - open-webui-net
-    environment:
-      - "HOST=0.0.0.0"
-      - "PAPER_SEARCH_MCP_HOST=0.0.0.0"
-      - "MCP_AUTO_OPEN_ENABLED=false"
-    #command: sh -c "paper-search-mcp --transport streamable-http --host 0.0.0.0 --port 8000 --path /mcp"
-    command: sh -c "paper-search-mcp"
-    #command:
-    #  - python
-    #  - -c
-    #  - "from paper_search_mcp.server import mcp, main; mcp.settings.transport_security.allowed_hosts.append('paper-search:8000'); main(['--transport','streamable-http','--host','0.0.0.0','--port','8000','--path','/mcp'])"
-    #restart: unless-stopped
-    ports:
-      - "8072:8000"
     
 
      
@@ -134,6 +115,23 @@ x-disabled-examples:
     networks:
       - open-webui-net
       
+     
+  paper-search:
+    container_name: paper-search
+    build: https://github.com/openags/paper-search-mcp.git
+    image: paper-search-mcp:local
+    networks:
+      - open-webui-net
+    environment:
+      - "PYTHONUNBUFFERED=1"
+      - "MCP_AUTO_OPEN_ENABLED=false"
+    entrypoint: []
+    command:
+      - python
+      - -c
+      - "from paper_search_mcp.server import mcp, main; mcp.settings.transport_security.allowed_hosts.append('paper-search:8000'); main(['--transport','streamable-http','--host','0.0.0.0','--port','8000','--path','/mcp'])"
+    ports:
+      - "127.0.0.1:8072:8000"
 
 volumes:
   open-webui-data:
