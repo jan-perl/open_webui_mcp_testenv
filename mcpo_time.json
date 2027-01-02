@@ -2,7 +2,7 @@
   "mcpServers": {
     "memory": {
       "command": "npx",
-	  "env": { "MEMORY_FILE_PATH": "/home/mcpo/.mcpo/memory.jsonl" },
+	  "env": { "MEMORY_FILE_PATH": "/home/mcpo/.mcpo/memory.json" },
       "args": ["-y", "@modelcontextprotocol/server-memory"]
     },
     "time": {
