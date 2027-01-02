@@ -19,14 +19,13 @@ services:
       - ./.env
     ports:
       - "11434:11434"
-    environment:
-      - "OLLAMA_CONTEXT_LENGTH=32371"
     volumes:
       - ollama-data:/root/.ollama
     restart: unless-stopped
 #modelf_config to be used to create models    
     configs:
       - modelf_config
+      - modelflmax_config
     networks:
       - open-webui-net
     deploy:
@@ -37,7 +36,21 @@ services:
               count: 1
               capabilities: [gpu]  
 
-   
+  open-terminal:
+    image: ghcr.io/open-webui/open-terminal:latest
+    container_name: open-terminal
+    restart: unless-stopped
+    env_file:
+      - ./.secrets
+    volumes:
+      - open-terminal:/home/user
+    networks:
+      - open-webui-net
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: "2.0"   
       
   mcp-local-server:
     container_name: mcp-local-server
@@ -55,16 +68,18 @@ services:
     volumes:
       - memory-data:/data
     networks:
-      - open-webui-net      
+      - open-webui-net
+    depends_on:
+      - mcp-breaking-news-server      
 
   mcp-breaking-news-server:
     container_name: mcp-breaking-news-server
     build:
       context: mcp_breaking_news_server
       dockerfile: Dockerfile
-    command: [ "mcpo", "--port", "8000", "--host", "0.0.0.0", "--", "python", "breaking_news_server.py" ]
+#    command: [ "mcpo", "--port", "8000", "--host", "0.0.0.0", "--", "python", "breaking_news_server.py" ]
 #    command: [ "mcpo", "--port", "8000", "--host", "0.0.0.0","--server-type", "streamable-http", "http://0.0.0.0:8000/mcp","--", "python", "breaking_news_server.py" ]
-    
+    command: ["python", "breaking_news_server.py"]    
     ports:
       - "8070:8000"
     #restart: unless-stopped
@@ -170,6 +185,7 @@ volumes:
   open-webui-data:
   ollama-data:
   memory-data:
+  open-terminal:
 
 networks:
   open-webui-net:
@@ -180,3 +196,5 @@ configs:
     file: ./mcpo_time.json
   modelf_config:
     file: ./Modelfile_xk.txt
+  modelflmax_config:
+    file: ./Modelfile_lmax.txt

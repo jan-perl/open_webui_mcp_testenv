@@ -19,12 +19,12 @@
       "args": ["--transport", "streamablehttp", "http://mcp-local-server:8000/servers/time/mcp"]
     },
 	"mcp_breaking_news": {
-      "type": "streamable-http",
-      "url": "http://mcp-breaking-news-server:8000"
+      "command": "mcp-proxy",
+      "args": ["--transport", "streamablehttp", "http://mcp-breaking-news-server:8000/mcp"]
     },
-	"paper-search-mcp": {
+	"paper-search": {
       "command": "uvx",
-      "args": ["paper-search-mcp"],
+	  "args": ["--with", "mcp<2", "paper-search-mcp"],
       "env": {
         "PAPER_SEARCH_MCP_UNPAYWALL_EMAIL": "your@email.com",
         "PAPER_SEARCH_MCP_CORE_API_KEY": "",
